@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ask Krishna</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#F6C76B;--saffron:#FF9F1C;--violet:#6D5DF6;--peacock:#14D9C4;
+  --text:#F8F3E8;--muted:#AFA8C4;
+  --card-bg:rgba(10,8,28,0.88);--deep:#07050F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  display:flex;align-items:flex-start;justify-content:center;
+  background:var(--deep);
+  overflow-y:auto;position:relative;
+  padding:24px 0 40px;
+}
+
+/* ── Atmospheric background ── */
+.atmo{
+  position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(210,130,15,.38) 0%, rgba(160,70,5,.22) 30%, transparent 65%),
+    radial-gradient(ellipse 50% 55% at 15% 55%, rgba(80,20,140,.28) 0%, transparent 45%),
+    radial-gradient(ellipse 50% 55% at 85% 55%, rgba(70,15,130,.22) 0%, transparent 45%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(30,10,80,.45) 0%, transparent 60%),
+    linear-gradient(180deg,#0d0820 0%,#060412 50%,#04020e 100%);
+}
+.stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;width:1.5px;height:1.5px;
+  animation:tw var(--d) ease-in-out infinite;opacity:var(--o)}
+@keyframes tw{0%,100%{opacity:var(--o)}50%{opacity:calc(var(--o)*.1)}}
+
+/* ── Side decorations ── */
+.deco{position:fixed;pointer-events:none}
+.deco-l{left:-20px;top:50%;transform:translateY(-55%);width:140px;opacity:.6}
+.deco-r{right:-20px;top:50%;transform:translateY(-55%) scaleX(-1);width:140px;opacity:.5}
+
+/* ── Lotus corners ── */
+.lotus{position:fixed;pointer-events:none;width:140px;height:140px}
+.lotus-bl{bottom:-30px;left:-20px;opacity:.75}
+.lotus-br{bottom:-30px;right:-20px;opacity:.75}
+
+/* ── Card ── */
+.card{
+  position:relative;z-index:10;
+  background:var(--card-bg);
+  backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+  border-radius:24px;
+  border:1px solid rgba(246,199,107,.22);
+  width:min(430px,96vw);
+  padding:32px 28px 24px;
+  text-align:center;
+  box-shadow:
+    0 0 0 1px rgba(109,93,246,.08) inset,
+    0 0 80px rgba(109,93,246,.18),
+    0 0 160px rgba(200,120,10,.1),
+    0 50px 100px rgba(0,0,0,.8);
+  overflow:hidden;
+}
+
+/* ── Hero image (in-flow, full-width) ── */
+.hero-img{
+  margin:16px -28px 20px;
+  height:300px;
+  background:url('krishna.png') center 20%/cover no-repeat;
+  position:relative;
+  overflow:hidden;
+}
+/* subtle bottom fade into card */
+.hero-img::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:60px;
+  background:linear-gradient(to bottom,transparent,rgba(8,5,20,.85));
+}
+/* OM sun-ring overlay centered on image */
+.hero-om{
+  position:absolute;top:48%;left:50%;
+  transform:translate(-50%,-50%);
+  width:210px;height:210px;
+  display:flex;align-items:center;justify-content:center;
+}
+.hero-ring{
+  position:absolute;inset:0;width:100%;height:100%;
+  animation:slowSpin 30s linear infinite;
+  filter:drop-shadow(0 0 12px rgba(246,199,107,.75));
+}
+.hero-om-orb{
+  position:relative;z-index:1;
+  width:90px;height:90px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,rgba(130,80,230,.96),rgba(65,20,150,.95),rgba(20,5,55,.98));
+  box-shadow:0 0 40px rgba(140,80,220,.8),0 0 80px rgba(100,50,200,.4),inset 0 1px 0 rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;color:rgba(255,255,255,.93);
+  text-shadow:0 0 22px rgba(255,255,255,.55);
+}
+
+/* ── Header ── */
+.hd-line,.hd-om,h1,.sub,.hero-img,.status-row,.transcript,.chips,.btn-row,.footer{position:relative;z-index:2;}
+.status-row{display:none;margin-bottom:12px}
+.status-row.visible{display:flex}
+.hd-line{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+.hd-dash{flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(246,199,107,.6));max-width:60px}
+.hd-dash.r{background:linear-gradient(to left,transparent,rgba(246,199,107,.6))}
+.hd-om{font-size:20px;color:var(--gold);text-shadow:0 0 18px rgba(246,199,107,.7);line-height:1}
+h1{
+  font-family:'Cinzel',serif;
+  font-size:34px;font-weight:700;
+  color:var(--gold);
+  letter-spacing:2px;
+  text-shadow:0 0 40px rgba(246,199,107,.6),0 2px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,1);
+  margin-bottom:8px;
+}
+.sub{
+  font-size:13px;line-height:1.6;color:var(--muted);
+  margin-bottom:24px;max-width:300px;margin-left:auto;margin-right:auto;
+  text-shadow:0 1px 6px rgba(0,0,0,.95);
+}
+
+/* ── Orb ── */
+.orb-area{position:relative;width:190px;height:190px;margin:0 auto 16px}
+
+/* SVG mandala ring — sits behind orb */
+.ring-svg{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  animation:slowSpin 30s linear infinite;
+}
+@keyframes slowSpin{to{transform:rotate(360deg)}}
+
+.orb{
+  position:absolute;
+  top:50%;left:50%;
+  width:120px;height:120px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .5s,box-shadow .5s;
+  cursor:pointer;
+}
+.orb-icon{font-size:46px;color:rgba(255,255,255,.9);text-shadow:0 0 24px rgba(255,255,255,.5);user-select:none;line-height:1}
+
+/* Orb states */
+.orb.idle{
+  background:radial-gradient(circle at 38% 30%,rgba(120,100,250,.95),rgba(50,30,130,.95),rgba(10,5,30,.98));
+  box-shadow:0 0 40px rgba(109,93,246,.55),0 0 80px rgba(109,93,246,.2),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.orb.greeting{
+  background:radial-gradient(circle at 38% 30%,rgba(246,199,107,.98),rgba(200,120,15,.9),rgba(50,20,3,.98));
+  box-shadow:0 0 50px rgba(246,199,107,.65),0 0 100px rgba(246,199,107,.25),inset 0 1px 0 rgba(255,255,255,.18);
+  animation:greetGlow 1.3s ease-in-out infinite alternate;
+}
+@keyframes greetGlow{
+  from{box-shadow:0 0 50px rgba(246,199,107,.65),0 0 100px rgba(246,199,107,.25)}
+  to{box-shadow:0 0 75px rgba(246,199,107,.85),0 0 150px rgba(246,199,107,.38)}
+}
+.orb.listening{
+  background:radial-gradient(circle at 38% 30%,rgba(255,159,28,.98),rgba(200,85,8,.9),rgba(40,12,2,.98));
+  box-shadow:0 0 45px rgba(255,159,28,.6),0 0 90px rgba(255,159,28,.22);
+  animation:listenPulse 1.6s ease-in-out infinite;
+}
+@keyframes listenPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+.orb.reflecting{
+  background:radial-gradient(circle at 38% 30%,rgba(20,217,196,.7),rgba(5,100,88,.85),rgba(2,18,18,.98));
+  box-shadow:0 0 38px rgba(20,217,196,.38),0 0 75px rgba(20,217,196,.14);
+  animation:reflectBreath 2s ease-in-out infinite;
+}
+@keyframes reflectBreath{
+  0%,100%{box-shadow:0 0 38px rgba(20,217,196,.38),0 0 75px rgba(20,217,196,.14)}
+  50%{box-shadow:0 0 60px rgba(20,217,196,.58),0 0 120px rgba(20,217,196,.26)}
+}
+.orb.speaking{
+  background:radial-gradient(circle at 38% 30%,rgba(20,217,196,.98),rgba(5,108,95,.92),rgba(2,22,22,.98));
+  box-shadow:0 0 50px rgba(20,217,196,.65),0 0 100px rgba(20,217,196,.26);
+  animation:speakBeat .7s ease-in-out infinite alternate;
+}
+@keyframes speakBeat{
+  from{box-shadow:0 0 50px rgba(20,217,196,.65),0 0 100px rgba(20,217,196,.26)}
+  to{box-shadow:0 0 75px rgba(20,217,196,.85),0 0 150px rgba(20,217,196,.4)}
+}
+.orb.paused{
+  background:radial-gradient(circle at 38% 30%,rgba(130,120,180,.45),rgba(50,45,75,.55),rgba(7,5,18,.98));
+  box-shadow:0 0 20px rgba(130,120,180,.18);
+}
+
+/* ── Status row ── */
+.status-row.visible{
+  align-items:center;justify-content:center;gap:10px;
+  margin-bottom:18px;min-height:24px;
+}
+.status-text{font-size:13.5px;color:var(--muted);letter-spacing:.3px;transition:color .3s}
+.status-text.listening{color:var(--saffron)}
+.status-text.reflecting{color:var(--peacock)}
+.status-text.speaking{color:var(--peacock)}
+.status-text.ready{color:var(--gold)}
+.waveform{display:flex;align-items:center;gap:2px;opacity:.55}
+.wbar{width:3px;border-radius:2px;background:currentColor;animation:wave var(--d,.8s) ease-in-out infinite alternate}
+@keyframes wave{from{height:4px}to{height:var(--h,12px)}}
+
+/* ── Transcript ── */
+.transcript{
+  display:flex;flex-direction:column;gap:9px;
+  max-height:200px;overflow-y:auto;
+  margin-bottom:14px;text-align:left;
+  padding-right:3px;
+  scrollbar-width:thin;scrollbar-color:rgba(246,199,107,.18) transparent;
+}
+.transcript:empty{display:none}
+.transcript::-webkit-scrollbar{width:3px}
+.transcript::-webkit-scrollbar-thumb{background:rgba(246,199,107,.2);border-radius:2px}
+.bubble{padding:9px 13px;font-size:13px;line-height:1.55;max-width:90%;animation:bIn .2s ease}
+@keyframes bIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bubble-you{
+  background:rgba(109,93,246,.15);border:1px solid rgba(109,93,246,.28);
+  border-radius:14px 14px 4px 14px;align-self:flex-end;color:var(--text);
+}
+.bubble-krishna{
+  background:rgba(246,199,107,.07);border:1px solid rgba(246,199,107,.18);
+  border-radius:14px 14px 14px 4px;align-self:flex-start;color:var(--text);
+}
+.blabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.bubble-you .blabel{color:rgba(150,135,250,.85)}
+.bubble-krishna .blabel{color:var(--gold)}
+
+/* ── Divider ── */
+.divider{height:1px;background:linear-gradient(to right,transparent,rgba(246,199,107,.15),transparent);margin:14px 0}
+
+/* ── Chips ── */
+.chips-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;text-align:left}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:20px}
+.chip{
+  background:rgba(14,12,35,.65);
+  border:1px solid rgba(246,199,107,.18);
+  border-radius:12px;padding:9px 12px;
+  font-size:12.5px;color:rgba(248,243,232,.7);
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:8px;text-align:left;
+}
+.chip:hover{background:rgba(30,25,70,.8);border-color:rgba(246,199,107,.4);color:var(--text);transform:translateY(-1px)}
+.chip.flash{background:rgba(20,217,196,.15);border-color:rgba(20,217,196,.5);color:#fff}
+.chip-icon{font-size:16px;flex-shrink:0;opacity:.8}
+/* last chip spans full if odd count */
+.chip:last-child:nth-child(odd){grid-column:1/-1}
+
+/* ── Buttons ── */
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.btn{
+  padding:13px 22px;border:none;border-radius:50px;
+  font-family:'Inter',sans-serif;font-size:14.5px;font-weight:600;
+  cursor:pointer;transition:all .2s;letter-spacing:.25px;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex:1;
+}
+.btn:disabled{opacity:.38;cursor:default;pointer-events:none}
+.btn-begin{
+  background:linear-gradient(135deg,#d4820a 0%,#f0a020 45%,#d4820a 100%);
+  color:#fff;
+  box-shadow:0 4px 28px rgba(212,130,10,.45),0 0 0 1px rgba(246,199,107,.3) inset;
+  font-size:16px;padding:15px 28px;
+}
+.btn-begin:hover{background:linear-gradient(135deg,#e89010 0%,#f8b030 45%,#e89010 100%);box-shadow:0 6px 36px rgba(212,130,10,.6);transform:translateY(-1px)}
+.btn-resume{
+  background:linear-gradient(135deg,rgba(109,93,246,.9),rgba(80,55,200,.9));
+  color:#fff;
+  box-shadow:0 4px 22px rgba(109,93,246,.42);
+}
+.btn-resume:hover{box-shadow:0 6px 30px rgba(109,93,246,.58);transform:translateY(-1px)}
+.btn-ghost{
+  background:rgba(255,255,255,.05);color:var(--muted);
+  border:1px solid rgba(255,255,255,.1);
+  flex:0 0 auto;padding:13px 18px;font-size:13px;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:var(--text);transform:translateY(-1px)}
+.btn-mute{
+  background:rgba(255,80,80,.12);color:#ff6b6b;
+  border:1px solid rgba(255,80,80,.3);
+  flex:0 0 auto;padding:13px 18px;font-size:13px;
+}
+.btn-mute:hover{background:rgba(255,80,80,.22);transform:translateY(-1px)}
+.btn-unmute{
+  background:rgba(255,159,28,.12);color:var(--saffron);
+  border:1px solid rgba(255,159,28,.35);
+  flex:0 0 auto;padding:13px 18px;font-size:13px;
+}
+.btn-unmute:hover{background:rgba(255,159,28,.22);transform:translateY(-1px)}
+
+/* ── Footer ── */
+.footer{margin-top:18px;font-size:11px;color:rgba(175,168,196,.45);letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.footer-dot{opacity:.4}
+
+/* ── Responsive ── */
+@media(max-width:440px){
+  .card{padding:26px 18px 20px}
+  h1{font-size:28px}
+  .orb-area{width:165px;height:165px}
+  .orb{width:104px;height:104px}
+  .orb-icon{font-size:38px}
+  .chips{grid-template-columns:1fr}
+  .chip:last-child:nth-child(odd){grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="atmo"></div>
+<div class="stars" id="stars"></div>
+
+<!-- Left peacock/lotus decoration -->
+<svg class="deco deco-l" viewBox="0 0 160 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="peaG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14D9C4" stop-opacity=".9"/>
+      <stop offset="40%" stop-color="#6D5DF6" stop-opacity=".8"/>
+      <stop offset="100%" stop-color="#F6C76B" stop-opacity=".6"/>
+    </linearGradient>
+    <linearGradient id="stemG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F6C76B" stop-opacity=".8"/>
+      <stop offset="100%" stop-color="#6D5DF6" stop-opacity=".3"/>
+    </linearGradient>
+  </defs>
+  <!-- Stem -->
+  <path d="M80 420 Q75 320 80 220 Q85 150 78 80" stroke="url(#stemG)" stroke-width="2" fill="none"/>
+  <!-- Feather barbs -->
+  <path d="M78 80 Q110 50 140 20 Q115 55 85 78" stroke="url(#peaG)" stroke-width="1.2" fill="rgba(109,93,246,.08)"/>
+  <path d="M78 80 Q40 45 10 15 Q42 52 76 80" stroke="url(#peaG)" stroke-width="1.2" fill="rgba(20,217,196,.06)"/>
+  <path d="M79 110 Q118 88 148 65 Q120 92 82 108" stroke="url(#peaG)" stroke-width="1" fill="rgba(109,93,246,.07)" opacity=".8"/>
+  <path d="M79 110 Q42 86 12 62 Q44 90 78 110" stroke="url(#peaG)" stroke-width="1" fill="rgba(20,217,196,.05)" opacity=".8"/>
+  <path d="M80 142 Q114 124 142 104" stroke="url(#peaG)" stroke-width="1" fill="none" opacity=".65"/>
+  <path d="M80 142 Q46 122 18 102" stroke="url(#peaG)" stroke-width="1" fill="none" opacity=".65"/>
+  <path d="M80 175 Q112 160 138 144" stroke="url(#peaG)" stroke-width=".9" fill="none" opacity=".5"/>
+  <path d="M80 175 Q48 158 22 142" stroke="url(#peaG)" stroke-width=".9" fill="none" opacity=".5"/>
+  <!-- Eye of feather -->
+  <ellipse cx="78" cy="60" rx="16" ry="22" stroke="url(#peaG)" stroke-width="1.5" fill="rgba(20,217,196,.12)"/>
+  <ellipse cx="78" cy="60" rx="10" ry="14" stroke="#F6C76B" stroke-width="1" fill="rgba(246,199,107,.1)" opacity=".7"/>
+  <circle cx="78" cy="60" r="5" fill="rgba(109,93,246,.6)"/>
+  <circle cx="78" cy="60" r="2.5" fill="rgba(20,217,196,.8)"/>
+  <!-- Lotus at base -->
+  <g transform="translate(80 370)">
+    <ellipse rx="18" ry="36" stroke="url(#peaG)" stroke-width="1" fill="rgba(175,100,200,.12)" transform="rotate(0)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG)" stroke-width="1" fill="rgba(175,100,200,.1)" transform="rotate(45)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG)" stroke-width="1" fill="rgba(175,100,200,.1)" transform="rotate(90)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG)" stroke-width="1" fill="rgba(175,100,200,.08)" transform="rotate(135)"/>
+    <circle r="10" fill="rgba(246,199,107,.55)" stroke="rgba(246,199,107,.3)" stroke-width="1"/>
+    <circle r="5" fill="rgba(246,199,107,.8)"/>
+  </g>
+</svg>
+
+<!-- Right decoration -->
+<svg class="deco deco-r" viewBox="0 0 160 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="peaG2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F6C76B" stop-opacity=".9"/>
+      <stop offset="50%" stop-color="#6D5DF6" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#14D9C4" stop-opacity=".5"/>
+    </linearGradient>
+  </defs>
+  <path d="M80 420 Q85 320 80 220 Q75 150 82 80" stroke="url(#peaG2)" stroke-width="2" fill="none"/>
+  <path d="M82 80 Q110 50 140 20 Q115 55 85 78" stroke="url(#peaG2)" stroke-width="1.2" fill="rgba(246,199,107,.07)"/>
+  <path d="M82 80 Q40 45 10 15 Q42 52 79 80" stroke="url(#peaG2)" stroke-width="1.2" fill="rgba(109,93,246,.06)"/>
+  <path d="M81 110 Q118 88 148 65 Q120 92 84 108" stroke="url(#peaG2)" stroke-width="1" fill="none" opacity=".7"/>
+  <path d="M81 110 Q42 86 12 62 Q44 90 80 110" stroke="url(#peaG2)" stroke-width="1" fill="none" opacity=".7"/>
+  <path d="M80 142 Q114 124 142 104" stroke="url(#peaG2)" stroke-width="1" fill="none" opacity=".55"/>
+  <path d="M80 142 Q46 122 18 102" stroke="url(#peaG2)" stroke-width="1" fill="none" opacity=".55"/>
+  <ellipse cx="82" cy="60" rx="16" ry="22" stroke="url(#peaG2)" stroke-width="1.5" fill="rgba(246,199,107,.1)"/>
+  <ellipse cx="82" cy="60" rx="10" ry="14" stroke="#F6C76B" stroke-width="1" fill="rgba(246,199,107,.08)" opacity=".7"/>
+  <circle cx="82" cy="60" r="5" fill="rgba(200,140,20,.6)"/>
+  <circle cx="82" cy="60" r="2.5" fill="rgba(255,200,80,.9)"/>
+  <g transform="translate(80 370)">
+    <ellipse rx="18" ry="36" stroke="url(#peaG2)" stroke-width="1" fill="rgba(175,100,200,.12)" transform="rotate(0)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG2)" stroke-width="1" fill="rgba(175,100,200,.1)" transform="rotate(45)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG2)" stroke-width="1" fill="rgba(175,100,200,.1)" transform="rotate(90)"/>
+    <ellipse rx="18" ry="36" stroke="url(#peaG2)" stroke-width="1" fill="rgba(175,100,200,.08)" transform="rotate(135)"/>
+    <circle r="10" fill="rgba(246,199,107,.55)" stroke="rgba(246,199,107,.3)" stroke-width="1"/>
+    <circle r="5" fill="rgba(246,199,107,.8)"/>
+  </g>
+</svg>
+
+<!-- Bottom lotus corners (proper blooming lotus) -->
+<svg class="lotus lotus-bl" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(70,95)">
+    <!-- outer petals -->
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.25)" stroke="rgba(200,120,230,.6)" stroke-width=".8"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.22)" stroke="rgba(200,120,230,.55)" stroke-width=".8" transform="rotate(30)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.2)" stroke="rgba(200,120,230,.5)" stroke-width=".8" transform="rotate(-30)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(140,70,190,.18)" stroke="rgba(200,120,230,.45)" stroke-width=".8" transform="rotate(60)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(140,70,190,.18)" stroke="rgba(200,120,230,.45)" stroke-width=".8" transform="rotate(-60)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(120,60,170,.15)" stroke="rgba(200,120,230,.35)" stroke-width=".8" transform="rotate(90)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(120,60,170,.15)" stroke="rgba(200,120,230,.35)" stroke-width=".8" transform="rotate(-90)"/>
+    <!-- inner petals -->
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.3)" stroke="rgba(220,160,255,.65)" stroke-width=".8"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.28)" stroke="rgba(220,160,255,.6)" stroke-width=".8" transform="rotate(45)"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.28)" stroke="rgba(220,160,255,.6)" stroke-width=".8" transform="rotate(-45)"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.22)" stroke="rgba(220,160,255,.5)" stroke-width=".8" transform="rotate(90)"/>
+    <!-- center -->
+    <circle r="9" fill="rgba(246,199,107,.7)" stroke="rgba(255,220,100,.4)" stroke-width="1"/>
+    <circle r="4.5" fill="rgba(255,230,120,.95)"/>
+    <!-- water surface -->
+    <ellipse cx="0" cy="8" rx="35" ry="6" fill="rgba(20,100,140,.15)" stroke="rgba(20,180,200,.2)" stroke-width=".5"/>
+  </g>
+</svg>
+<svg class="lotus lotus-br" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(70,95)">
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.25)" stroke="rgba(200,120,230,.6)" stroke-width=".8"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.22)" stroke="rgba(200,120,230,.55)" stroke-width=".8" transform="rotate(30)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(160,80,200,.2)" stroke="rgba(200,120,230,.5)" stroke-width=".8" transform="rotate(-30)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(140,70,190,.18)" stroke="rgba(200,120,230,.45)" stroke-width=".8" transform="rotate(60)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(140,70,190,.18)" stroke="rgba(200,120,230,.45)" stroke-width=".8" transform="rotate(-60)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(120,60,170,.15)" stroke="rgba(200,120,230,.35)" stroke-width=".8" transform="rotate(90)"/>
+    <path d="M0,0 C-12,-30 -8,-55 0,-62 C8,-55 12,-30 0,0Z" fill="rgba(120,60,170,.15)" stroke="rgba(200,120,230,.35)" stroke-width=".8" transform="rotate(-90)"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.3)" stroke="rgba(220,160,255,.65)" stroke-width=".8"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.28)" stroke="rgba(220,160,255,.6)" stroke-width=".8" transform="rotate(45)"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.28)" stroke="rgba(220,160,255,.6)" stroke-width=".8" transform="rotate(-45)"/>
+    <path d="M0,0 C-7,-18 -5,-35 0,-40 C5,-35 7,-18 0,0Z" fill="rgba(200,130,240,.22)" stroke="rgba(220,160,255,.5)" stroke-width=".8" transform="rotate(90)"/>
+    <circle r="9" fill="rgba(246,199,107,.7)" stroke="rgba(255,220,100,.4)" stroke-width="1"/>
+    <circle r="4.5" fill="rgba(255,230,120,.95)"/>
+    <ellipse cx="0" cy="8" rx="35" ry="6" fill="rgba(20,100,140,.15)" stroke="rgba(20,180,200,.2)" stroke-width=".5"/>
+  </g>
+</svg>
+
+<!-- ── MAIN CARD ── -->
+<div class="card">
+
+  <!-- Header -->
+  <div class="hd-line">
+    <span class="hd-dash"></span>
+    <span class="hd-om">ॐ</span>
+    <span class="hd-dash r"></span>
+  </div>
+  <h1>Ask Krishna</h1>
+  <p class="sub">Receive calm guidance inspired by the Bhagavad Gita through an interactive voice companion.</p>
+
+  <!-- Full-width hero image with decorative OM ring -->
+  <div class="hero-img">
+    <div class="hero-om">
+      <svg class="hero-ring" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <defs>
+          <linearGradient id="rg2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F6C76B" stop-opacity="1"/>
+            <stop offset="50%" stop-color="#FF9F1C" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#F6C76B" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer glow ring -->
+        <circle cx="105" cy="105" r="101" stroke="url(#rg2)" stroke-width="1.5" fill="none" opacity=".55"/>
+        <!-- Main ring -->
+        <circle cx="105" cy="105" r="90" stroke="url(#rg2)" stroke-width="2" fill="none" opacity=".8"/>
+        <!-- Inner ring -->
+        <circle cx="105" cy="105" r="76" stroke="url(#rg2)" stroke-width="1" fill="none" opacity=".45"/>
+        <!-- 24 rays: 12 long + 12 short alternating -->
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(0   105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(15  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(30  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(45  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(60  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(75  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(90  105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(105 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(120 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(135 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(150 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(165 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(180 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(195 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(210 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(225 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(240 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(255 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(270 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(285 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(300 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(315 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="22" stroke="#F6C76B" stroke-width="2.5" stroke-linecap="round" opacity=".95" transform="rotate(330 105 105)"/>
+        <line x1="105" y1="4"  x2="105" y2="14" stroke="#FF9F1C" stroke-width="2"   stroke-linecap="round" opacity=".7"  transform="rotate(345 105 105)"/>
+        <!-- Tip gems on long rays -->
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(0   105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(30  105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(60  105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(90  105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(120 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(150 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(180 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(210 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(240 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(270 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(300 105 105)"/>
+        <circle cx="105" cy="4" r="3" fill="#F6C76B" opacity=".95" transform="rotate(330 105 105)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Status row (visible once session active) -->
+  <div class="status-row" id="status-row">
+    <div class="waveform" id="wave-l" style="color:var(--muted)">
+      <span class="wbar" style="--h:6px;--d:.6s;height:4px"></span>
+      <span class="wbar" style="--h:14px;--d:.8s;animation-delay:.1s;height:6px"></span>
+      <span class="wbar" style="--h:10px;--d:.7s;animation-delay:.2s;height:8px"></span>
+      <span class="wbar" style="--h:16px;--d:.9s;animation-delay:.05s;height:5px"></span>
+    </div>
+    <span class="status-text ready" id="status">Tap to speak</span>
+    <div class="waveform" id="wave-r" style="color:var(--muted)">
+      <span class="wbar" style="--h:16px;--d:.9s;height:5px"></span>
+      <span class="wbar" style="--h:10px;--d:.7s;animation-delay:.15s;height:8px"></span>
+      <span class="wbar" style="--h:14px;--d:.8s;animation-delay:.08s;height:6px"></span>
+      <span class="wbar" style="--h:6px;--d:.6s;animation-delay:.22s;height:4px"></span>
+    </div>
+  </div>
+
+  <!-- Transcript -->
+  <div class="transcript" id="transcript"></div>
+  <div class="divider"></div>
+
+  <!-- Suggested chips -->
+  <div class="chips-label">Suggested Questions</div>
+  <div class="chips">
+    <div class="chip"><span class="chip-icon">🪷</span>What is my dharma?</div>
+    <div class="chip"><span class="chip-icon">🌀</span>How do I control my mind?</div>
+    <div class="chip"><span class="chip-icon">🍃</span>What is detachment?</div>
+    <div class="chip"><span class="chip-icon">🔮</span>Why do I feel confused?</div>
+    <div class="chip"><span class="chip-icon">✨</span>What is true devotion?</div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row" id="btn-row"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1L1.5 3v3c0 2.485 1.94 4.8 4.5 5.5C8.56 10.8 10.5 8.485 10.5 6V3L6 1Z" stroke="currentColor" stroke-width="1" fill="none" opacity=".7"/></svg>
+    <span>Sacred</span><span class="footer-dot">•</span>
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1L1.5 3v3c0 2.485 1.94 4.8 4.5 5.5C8.56 10.8 10.5 8.485 10.5 6V3L6 1Z" stroke="currentColor" stroke-width="1" fill="none" opacity=".7"/></svg>
+    <span>Private</span><span class="footer-dot">•</span>
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1L1.5 3v3c0 2.485 1.94 4.8 4.5 5.5C8.56 10.8 10.5 8.485 10.5 6V3L6 1Z" stroke="currentColor" stroke-width="1" fill="none" opacity=".7"/></svg>
+    <span>Confidential</span>
+  </div>
+</div>
+
+<script type="module">
+import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.esm.mjs";
+
+// ── State ────────────────────────────────────────────────────────────────────
+let hasSessionStarted = false;
+let hasGreetingPlayed = false;
+let isPaused = false;
+let isMuted = false;
+let room = null;
+let greetingAudio = null;
+
+const FULL   = Array.from({length:10},(_,i)=>`greetings/full_${i+1}.wav`);
+const RESUME = Array.from({length:10},(_,i)=>`greetings/resume_${i+1}.wav`);
+
+// ── DOM ──────────────────────────────────────────────────────────────────────
+const orb       = document.getElementById("orb");
+const statusEl  = document.getElementById("status");
+const transcript= document.getElementById("transcript");
+const btnRow    = document.getElementById("btn-row");
+const waveL     = document.getElementById("wave-l");
+const waveR     = document.getElementById("wave-r");
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+const rand = a => a[Math.floor(Math.random()*a.length)];
+
+function setOrb(state){
+  document.body.dataset.state = state;
+}
+
+function setStatus(text, cls=""){
+  statusEl.textContent = text;
+  statusEl.className = "status-text" + (cls?" "+cls:"");
+  // wave bars color
+  const wc = {listening:"var(--saffron)",reflecting:"var(--peacock)",speaking:"var(--peacock)"}[cls]||"var(--muted)";
+  waveL.style.color = waveR.style.color = wc;
+}
+
+function addBubble(who, text){
+  const isK = who==="Krishna";
+  const d = document.createElement("div");
+  d.className = "bubble " + (isK?"bubble-krishna":"bubble-you");
+  d.innerHTML = `<div class="blabel">${who}</div>${text}`;
+  transcript.appendChild(d);
+  transcript.scrollTop = transcript.scrollHeight;
+}
+
+function playAudio(src){
+  if(greetingAudio){greetingAudio.pause();greetingAudio=null}
+  return new Promise(res=>{
+    const a = new Audio(src+"?v="+Date.now());
+    greetingAudio = a;
+    a.onended = ()=>{greetingAudio=null;res()};
+    a.onerror = res;
+    a.play().catch(res);
+  });
+}
+
+// ── Buttons ──────────────────────────────────────────────────────────────────
+function renderButtons(){
+  btnRow.innerHTML="";
+  const statusRow = document.getElementById("status-row");
+  if(!hasSessionStarted){
+    btnRow.appendChild(makeBtn("🎙 Begin Conversation","btn-begin",beginConversation));
+    statusRow.classList.remove("visible");
+  } else if(isPaused){
+    btnRow.appendChild(makeBtn("▶ Resume","btn-resume",resumeConversation));
+    btnRow.appendChild(makeBtn("↺ New Conversation","btn-ghost",newConversation));
+    statusRow.classList.add("visible");
+  } else {
+    const muteLabel = isMuted ? "🎙 Unmute" : "🔇 Mute";
+    const muteClass = isMuted ? "btn-unmute" : "btn-mute";
+    btnRow.appendChild(makeBtn(muteLabel, muteClass, toggleMute));
+    btnRow.appendChild(makeBtn("⏸ Hold","btn-ghost",holdConversation));
+    btnRow.appendChild(makeBtn("↺ New","btn-ghost",newConversation));
+    statusRow.classList.add("visible");
+  }
+}
+
+function makeBtn(label, cls, handler){
+  const b = document.createElement("button");
+  b.className="btn "+cls; b.textContent=label;
+  b.addEventListener("click",handler);
+  return b;
+}
+
+// ── Flow ─────────────────────────────────────────────────────────────────────
+async function beginConversation(){
+  hasSessionStarted=true; isPaused=false; renderButtons();
+  if(!hasGreetingPlayed){
+    setOrb("greeting"); setStatus("Speaking…","speaking");
+    await playAudio(rand(FULL));
+    hasGreetingPlayed=true;
+  }
+  await connectRoom();
+}
+
+async function toggleMute(){
+  isMuted = !isMuted;
+  if(room) await room.localParticipant.setMicrophoneEnabled(!isMuted);
+  setStatus(isMuted ? "Muted — not listening" : "Listening…", isMuted ? "" : "listening");
+  renderButtons();
+}
+
+async function holdConversation(){
+  isPaused=true;
+  if(greetingAudio){greetingAudio.pause();greetingAudio=null;}
+  if(room) await room.localParticipant.setMicrophoneEnabled(false);
+  document.querySelectorAll("audio[data-agent-audio]").forEach(el=>{el.muted=true;el.pause();});
+  setOrb("paused"); setStatus("Paused");
+  renderButtons();
+}
+
+async function resumeConversation(){
+  isPaused=false; renderButtons();
+  document.querySelectorAll("audio[data-agent-audio]").forEach(el=>{el.muted=false;el.play().catch(()=>{});});
+  setOrb("greeting"); setStatus("Speaking…","speaking");
+  await playAudio(rand(RESUME));
+  if(room){
+    await room.localParticipant.setMicrophoneEnabled(!isMuted);
+    setOrb("listening"); setStatus(isMuted?"Muted — not listening":"Listening…", isMuted?"":"listening");
+  } else {
+    await connectRoom();
+  }
+}
+
+async function newConversation(){
+  if(greetingAudio){greetingAudio.pause();greetingAudio=null}
+  if(room){await room.disconnect();room=null}
+  hasSessionStarted=false; hasGreetingPlayed=false; isPaused=false; isMuted=false;
+  transcript.innerHTML="";
+  setOrb("idle"); setStatus("Tap to speak","ready");
+  renderButtons();
+}
+
+// ── LiveKit ──────────────────────────────────────────────────────────────────
+async function connectRoom(){
+  if(room) return;
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    s.getTracks().forEach(t=>t.stop());
+  } catch{
+    setStatus("Microphone blocked — allow access and try again.");
+    hasSessionStarted=false; renderButtons(); return;
+  }
+  setStatus("Connecting…");
+  let cfg;
+  try{ cfg=await(await fetch("/token")).json(); }
+  catch{ setStatus("Could not reach server."); hasSessionStarted=false; renderButtons(); return; }
+
+  room = new Room({adaptiveStream:true,dynacast:true,
+    audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+
+  room.on(RoomEvent.TrackSubscribed,(track)=>{
+    if(track.kind===Track.Kind.Audio){
+      const el=track.attach();
+      el.autoplay=true;
+      el.dataset.agentAudio="1";
+      el.muted=isPaused;
+      document.body.appendChild(el);
+    }
+  });
+  room.on(RoomEvent.TrackUnsubscribed,(track)=>{
+    if(track.kind===Track.Kind.Audio){
+      track.detach().forEach(el=>el.remove());
+    }
+  });
+
+  room.on(RoomEvent.ActiveSpeakersChanged,(speakers)=>{
+    if(isPaused) return;
+    const agentSpeaking = speakers.some(s=>s.identity!==room.localParticipant.identity);
+    if(agentSpeaking){ setOrb("speaking"); setStatus("Speaking…","speaking"); }
+    else             { setOrb("listening"); setStatus("Listening…","listening"); }
+  });
+
+  room.on(RoomEvent.TranscriptionReceived,(segments,participant)=>{
+    if(isPaused) return;
+    const isAgent = participant?.identity!==room?.localParticipant?.identity;
+    const who = isAgent?"Krishna":"You";
+    const final = segments.filter(s=>s.final);
+    if(final.length){
+      addBubble(who, final.map(s=>s.text).join(" "));
+      if(!isAgent){ setOrb("reflecting"); setStatus("Reflecting through the Gita…","reflecting"); }
+    }
+  });
+
+  room.on(RoomEvent.Disconnected,()=>{
+    room=null;
+    if(hasSessionStarted&&!isPaused){ setOrb("paused"); setStatus("Disconnected."); }
+  });
+
+  try{
+    await room.connect(cfg.url, cfg.token);
+    await room.localParticipant.setMicrophoneEnabled(true);
+    setOrb("listening"); setStatus("Listening…","listening");
+  } catch(e){
+    setStatus("Connection failed: "+e.message);
+    room=null; hasSessionStarted=false; renderButtons();
+  }
+}
+
+// ── Chips ────────────────────────────────────────────────────────────────────
+document.querySelectorAll(".chip").forEach(c=>{
+  c.addEventListener("click",()=>{
+    c.classList.add("flash");
+    setTimeout(()=>c.classList.remove("flash"),1800);
+  });
+});
+
+// ── Stars ────────────────────────────────────────────────────────────────────
+const starsEl=document.getElementById("stars");
+for(let i=0;i<100;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;--o:${.12+Math.random()*.5};animation-delay:${Math.random()*6}s;width:${Math.random()<.2?2:1.5}px;height:${Math.random()<.2?2:1.5}px`;
+  starsEl.appendChild(s);
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+renderButtons();
+</script>
+</body>
+</html>

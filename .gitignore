@@ -1,0 +1,27 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Vector DB (large binary, rebuild locally with build_index.py)
+gita_index/
+
+# Audio assets (generated locally with generate_greetings.py)
+voice-agent/frontend/greetings/
+voice-agent/frontend/greeting.wav
+voice-agent/voices/
+
+# Duplicate folder
+voice-agent-duplicate/
+
+# Claude
+.claude/
